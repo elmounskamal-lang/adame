@@ -1,6 +1,5 @@
-/* À REMPLIR UNE SEULE FOIS par le responsable (Kamal) avant la mise en ligne */
 window.LECTIO_CONFIG = {
-  url: "COLLER_ICI_L_URL_DU_SCRIPT_GOOGLE",   // se termine par /exec
-  token: "COLLER_ICI_LE_JETON_SECRET",        // le même que dans le script Google
-  examinateur: ""                              // facultatif : pré-remplit le champ Examinateur
+  url: "https://script.google.com/macros/s/AKfycbyQ8YPkoO7s4ofY2nAxLSRVTYPZa03a0eE6IrsOi7plJbgY1hRe8A1dPzqkkg-_chikoQ/exec",
+  token: "Adam2022",
+  examinateur: ""
 };
