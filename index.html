@@ -1,6 +1,6 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lectio</title>
+<title>ADAM</title>
 <meta name="theme-color" content="#a95c1c">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -182,7 +182,7 @@ const clock={t0:0,iv:null,onStop:null,start(el,onStop,limit){this.stop(false);th
  stop(fire=true){if(!this.iv)return null;clearInterval(this.iv);this.iv=null;const s=Math.round((performance.now()-this.t0)/100)/10;if(fire&&this.onStop)this.onStop(s);return s},get on(){return !!this.iv}};
 
 /* ======================== VUES ======================== */
-function header(back){return `<div class="top"><div class="brand"><h1>Lectio</h1><span>repérage des difficultés de lecture · v4</span></div>${back?`<button class="btn ghost sm" data-go="${back}">← Retour</button>`:""}</div>`}
+function header(back){return `<div class="top"><div class="brand"><h1>ADAM</h1><span>repérage des difficultés de lecture · v4.1</span></div>${back?`<button class="btn ghost sm" data-go="${back}">← Retour</button>`:""}</div>`}
 
 function home(){
  const codes=Object.keys(DB).sort();
