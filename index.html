@@ -1,0 +1,478 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lectio</title>
+<meta name="theme-color" content="#a95c1c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<script src="config.js"></script>
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}[hidden]{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
+<style>
+/* Outil de passation mobile : une colonne, cartes d'épreuves, items en grand corps lisible */
+:root{--bg:#f4f5f1;--surface:#fff;--soft:#ebeee7;--ink:#1c2830;--muted:#5a676e;--line:#d6dbd3;--accent:#a95c1c;--accent-soft:#f5e6d6;--ok:#2d7a4c;--ok-soft:#dcefe2;--err:#b03636;--err-soft:#f6dcdc;
+--f-ui:'Atkinson Hyperlegible',system-ui,-apple-system,sans-serif;--f-ar:'Noto Naskh Arabic','Geeza Pro','Arial',serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151b1f;--surface:#1d252a;--soft:#253037;--ink:#e6ebe8;--muted:#9aa8ad;--line:#33414a;--accent:#e0954f;--accent-soft:#3a2a1b;--ok:#5fbf86;--ok-soft:#1d3527;--err:#ec7b7b;--err-soft:#3e2222;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151b1f;--surface:#1d252a;--soft:#253037;--ink:#e6ebe8;--muted:#9aa8ad;--line:#33414a;--accent:#e0954f;--accent-soft:#3a2a1b;--ok:#5fbf86;--ok-soft:#1d3527;--err:#ec7b7b;--err-soft:#3e2222;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:16px;line-height:1.45}
+#app{max-width:760px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:1.6rem;margin:0}h2{font-size:1.25rem;margin:0 0 .5rem;text-wrap:balance}h3{font-size:1.05rem;margin:1rem 0 .4rem}
+p{margin:.3rem 0}.muted{color:var(--muted)}.small{font-size:.85rem}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:8px}.brand span{color:var(--muted);font-size:.85rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.btn{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:9px 14px;cursor:pointer;min-height:42px}
+.btn:focus-visible,.it:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn.ghost{background:transparent}.btn.sm{min-height:34px;padding:5px 10px;font-size:.9rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px}
+.tasks{display:flex;flex-direction:column;gap:8px}
+.task{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;text-align:start;font:inherit;color:inherit;width:100%}
+.task .n{font-variant-numeric:tabular-nums;color:var(--muted);min-width:1.6em}
+.task .t{flex:1;min-width:0}
+.pill{font-size:.78rem;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.acc{background:var(--accent-soft);color:var(--accent)}
+.ar{font-family:var(--f-ar);direction:rtl}
+.tabs{display:flex;gap:6px;margin:8px 0 12px;flex-wrap:wrap}
+.tab{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:6px 14px;cursor:pointer}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.timer{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+.tv{font-variant-numeric:tabular-nums;font-size:1.6rem;font-weight:700;min-width:4.5ch}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.it{font:inherit;font-size:1.45rem;padding:12px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer;text-align:center;position:relative;min-height:62px}
+.it.ar{font-size:1.7rem}
+.it .no{position:absolute;top:3px;inset-inline-start:7px;font-family:var(--f-ui);font-size:.7rem;color:var(--muted);direction:ltr}
+.it.e{background:var(--err-soft);border-color:var(--err)}.it.e .tag{position:absolute;top:3px;inset-inline-end:7px;font-family:var(--f-ui);font-size:.75rem;font-weight:700;color:var(--err)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:6px 10px;cursor:pointer}
+.chip.on{background:var(--err);color:#fff;border-color:var(--err)}
+.sheet{position:sticky;bottom:0;background:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:10px;margin-top:10px;box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+.lst{display:flex;flex-direction:column;gap:6px}
+.li{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.li .w{flex:1;min-width:0;font-size:1.15rem}.li .x{color:var(--muted);font-size:.85rem}
+.yn{display:flex;gap:4px}.yn button{font:inherit;width:44px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:700}
+.yn .y.on{background:var(--ok);color:#fff;border-color:var(--ok)}.yn .n.on{background:var(--err);color:#fff;border-color:var(--err)}
+.big{font-size:2.2rem;text-align:center;letter-spacing:.25em;padding:18px 6px;border:1px dashed var(--line);border-radius:12px;margin:8px 0;font-variant-numeric:tabular-nums}
+.big.ar{letter-spacing:.35em}
+.ran{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:2.4rem;text-align:center}
+.ran div{border:1px solid var(--line);border-radius:8px;padding:8px 0;background:var(--surface)}
+.barr{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;font-size:1.55rem;text-align:center;user-select:none}
+.barr button{font:inherit;background:transparent;border:0;padding:4px 0;cursor:pointer;border-radius:6px;color:var(--ink)}
+.barr button.hit{background:var(--ok-soft);text-decoration:line-through}.barr button.fa{background:var(--err-soft)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.92rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:start}th{color:var(--muted);font-weight:400}
+.tw{overflow-x:auto}
+.note{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:.9rem}
+.flag{border-inline-start:4px solid var(--accent);padding:8px 12px;background:var(--soft);border-radius:0 8px 8px 0;margin:6px 0}
+textarea{width:100%;min-height:90px;font-size:.8rem;font-family:ui-monospace,Menlo,monospace}
+.sb{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media (max-width:420px){.items{grid-template-columns:1fr 1fr}.it{font-size:1.25rem}.big{font-size:1.7rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+</head><body>
+<div id="app"></div>
+
+<script>
+/* ======================== CONTENU (items originaux, à valider) ======================== */
+const READ={
+fr:{
+'4AP':{reg:"lune robe vache table moto carte sucre porte jupe mur lavabo tomate salade cheval banane classe livre pirate domino piscine",
+irr:"femme vingt fils compte automne album oignon chorale yaourt tennis six ville monsieur sept août second examen écho baptême doigt",
+pse:"lume rove voche tafle mida curle sufre pirte jaba nur lavibo totame salode chovel banone closse lovre pirude dimano pistine"},
+'5AP':{reg:"bouton girafe vapeur tortue crayon mouton balcon poivre tulipe flamme cartable festival journal pilote brosse canard vitrine cerise planche ruban",
+irr:"estomac respect tronc sculpteur aiguille équateur orchidée clown chaos almanach paon cerf porc croc zinc punch jungle solennel chrome gars",
+pse:"fouton jivafe vadeur fortue cloyon rouson dalcon toivre tuline plamme cortaple festiman jourpal pilode prosse canord vitrone cévise plonche rudan"},
+'6AP':{reg:"proverbe tribune escalade lagune caravane morsure pétale fanfare brindille scorpion gravure sabotage astronaute réservoir bouclier pantoufle gondole fortune grimace prélude",
+irr:"abdomen schéma archéologue orchestre équitation quatuor lichen gentilhomme pentagone rhum acupuncture asthme condamner faisan sternum chlore technique yacht football second",
+pse:"provarde tribole escarade lapune carafane morbure pétose fanpore brondille scorbion gravune sabopage astrinaute résorvain bouflier panfouche gonvole forbune grimuce prélobe"}},
+ar:{
+'4AP':{reg:"بَيْت قَلَم شَمْس وَلَد كِتَاب بَاب سَمَك قَمَر مَدْرَسَة نَافِذَة حَدِيقَة جَمَل شَجَرَة تُفَّاحَة سَيَّارَة دَفْتَر مِفْتَاح طَاوِلَة حَلِيب عُصْفُور",
+irr:"مطر كرسي ورد خبز أرنب قط بحر جبل ماء ساعة لعبة فراشة نجمة طبيب حصان صديق معلم بقرة سماء حقيبة",
+pse:"بَيْف زَلَم شَمْق وَدَس كِطَاب بَاف سَمَخ قَنَر مَدْرَشَة نَافِيسَة حَدِيفَة جَمَط شَجَوَة تُفَّانَة دَيَّارَة دَفْسَر مِفْحَات طَاجِلَة حَلِيس عُصْقُور"},
+'5AP':{reg:"مُهَنْدِس مَطْبَخ مِرْآة مُسْتَشْفَى جَرِيدَة مِظَلَّة بُرْتُقَال حَاسُوب مَلْعَب قِطَار صُنْدُوق مِنْشَفَة فُنْدُق سُلَحْفَاة زَرَافَة مَكْتَبَة مِصْبَاح بُسْتَان مَخْبَز دُكَّان",
+irr:"مسافر نخلة ممرضة حديد مدينة شاطئ تلميذ فلاح جزيرة مزرعة قارب حذاء غابة ثعلب مكنسة سحابة ضفدع عنكبوت شمعة مطار",
+pse:"مُهَنْبِس مَطْلَخ مِرْفَاة مُسْتَشْقَى جَرِيصَة مِظَلَّف بُرْتُقَاش حَاسُوج مَلْعَف قِطَاب صُنْدُوف مِنْكَفَة فُنْدُس سُلَحْقَاة زَرَافَس مَكْتَوَة مِصْبَاف بُسْتَاج مَخْبَق دُكَّاف"},
+'6AP':{reg:"اِسْتِقْبَال مُخْتَبَر مُغَامَرَة تَضَامُن مُحِيط بُرْكَان مُنْعَطَف اِسْتِرَاحَة مِجْهَر مُسَابَقَة عَاصِفَة صَحْرَاء اِنْفِجَار مُرْتَفَع مِنْطَاد مُدَرَّج مَتْحَف أُسْطُول مُعَادَلَة أَخْطَبُوط",
+irr:"اكتشاف محاضرة مهرجان احتفال مستودع مغناطيس بطارية تجربة حضارة مخطوطة طائرة منارة قافلة مستنقع شلال زلزال أسطوانة بوصلة كهرباء موسوعة",
+pse:"اِسْتِقْمَال مُخْتَفَر مُغَامَلَة تَضَاحُن مُحِيس بُرْسَان مُنْعَطَس اِسْتِرَاخَة مِجْفَر مُسَادَقَة عَاصِلَة صَحْرَاف اِنْفِجَاس مُرْتَقَع مِنْطَاج مُدَرَّق مَتْخَف أُسْطُوم مُعَاذَلَة أَخْطَبُوس"}}};
+const LISTNAME={fr:{reg:"Mots réguliers",irr:"Mots irréguliers",pse:"Pseudo-mots"},ar:{reg:"Mots voyellés",irr:"Mots non voyellés",pse:"Pseudo-mots voyellés"}};
+const ERR=[["R","Régularisation / lecture phonétique"],["L","Lexicalisation"],["S","Sourde ↔ sonore"],["V","Confusion visuelle"],["P","Omission, ajout, inversion"],["A","Autre / non lu (5 s)"]];
+
+const COMP={fr:[["KMP","KMP"],["RTLS","RLTS"],["BDQ","BDQ"],["ZVNH","ZVMH"],["PQRF","PQRF"],["CJTO","CJOT"],["LIHT","LIHT"],["GSUN","GSVN"],["XAYD","XAYD"],["MOHPE","MOHEP"],["TSRKN","TSRKN"],["FEBU","FBEU"],["YNIL","YNIL"],["DCGR","DGCR"],["WAJV","WAJV"],["OQBE","OQDE"],["HKZM","HKZM"],["EFTN","FETN"],["UPXR","UPXR"],["NMWA","NMVA"]],
+ar:[["بسل","بسل"],["كمرط","كرمط"],["جدف","جدف"],["نصعه","نضعه"],["قلوب","قلوب"],["حستم","حسمت"],["ريكط","ريكط"],["دفلج","ذفلج"],["عبقه","عبقه"],["مطشرن","مطشنر"],["خلصيد","خلصيد"],["فزوك","فوزك"],["تهسر","تهسر"],["قنعم","فنعم"],["ضربل","ضربل"],["سجطي","سخطي"],["وكمف","وكمف"],["هردس","رهدس"],["نثلق","نثلق"],["ليبع","ليتع"]],
+tryfr:[["FUMN","FUMN"],["RGOH","RCOH"]],tryar:[["فمنل","فمنل"],["رجوه","رحوه"]]};
+
+const SUPP={fr:{ex:"« four » → j'enlève /f/, il reste « our ». Essais : « plat » → « la », « brise » → « rise ».",
+items:[["olive","live"],["blé","lé"],["frite","rite"],["glace","lace"],["crabe","rabe"],["plume","lume"],["grotte","rotte"],["drap","ra"],["chat","a"],["fleur","leur"]]},
+ar:{ex:"« نَار » (nār) → on enlève /n/, il reste « ār ». Essais : « بَاب » → « āb », « فِيل » → « īl ».",
+items:[["سَمَك","amak"],["قَلَم","alam"],["بَيْت","ayt"],["كِتَاب","itāb"],["وَرْد","ard"],["شَمْس","ams"],["جَمَل","amal"],["طَبِيب","abīb"],["دُبّ","ubb"],["لَيْمُون","aymūn"]]}};
+const FUS={fr:{ex:"« bateau // ami » → /b/ + /a/ → « ba ». Essais : « chaise // orage » → « cho » ; « gâteau // île » → « gui » (pas « ji »).",
+items:[["photo // ami","fa"],["chef // ours","chou"],["gare // île","gui"],["ciel // orange","so"],["pomme // écran","pé"],["quand // ami","ka"],["genou // ami","ja"],["champ // anneau","cha"],["seau // île","si"],["phare // ouvert","fou"]]},
+ar:{ex:"Adaptation : 1re consonne du mot 1 + voyelle initiale du mot 2. « بَاب // أُخْت » → « bu ». Essai : « سَمَك // إِبْرَة » → « si ».",
+items:[["قَمَر // أَرْنَب","qa"],["نَار // أُذُن","nu"],["فِيل // إِصْبَع","fi"],["جَمَل // أُمّ","ju"],["طَبْل // أَسَد","ṭa"],["شَمْس // إِبْرِيق","shi"],["رَأْس // أُسْرَة","ru"],["كَلْب // أَنْف","ka"],["ذِئْب // أُفُق","ḏu"],["خُبْز // إِنَاء","ḫi"]]}};
+const REP={fr:{mots:"tortue escargot hippopotame spectateur brouillard ascenseur électricité papillon trompette kangourou tracteur aspirateur réfrigérateur pantalon ordinateur scarabée",
+logs:"pulo mive tanfo krulé bidar sopli ranuko fémido gliboré parvido tobélima sokrandi mulifora kipatolé dravinolu fémorikan pataluvéri kolimadétu sarvilomaché ditranopélu"},
+ar:{mots:"تِلْفَاز حَاسُوب مُسْتَشْفَى فَرَاشَة سُلَحْفَاة بُرْتُقَال مِكْنَسَة عَنْكَبُوت مُهَنْدِس دَرَّاجَة ثَلَّاجَة مِظَلَّة طَبَاشِير مُسْتَوْصَف كُرْسِيّ ضِفْدَع",
+logs:"بَاطِي نُوسَا تَافِل كُورَاب سِيمَان فَالُوت مُرَاكِيب تَبَاسِيل كَنَافِيد سُورِيمَا تَلَابِيسَة مَرْكَاتُون فُوسَاطِيل بَارِيكَانُو سِلْبَادِيرَة مُتَكَارِيفَان نَاسُورِيبَال فَلَاتِيمُوسَا كَارَابِيطُوسِي تَمَارِيكَاسُولَة"}};
+const DICTM={fr:{reg:"domino tulipe carton fourmi mouchoir salade pirate ruban girafe brosse",irr:"femme automne monsieur oignon album sept examen estomac aiguille respect",pse:"dorbu lipan ravoche toumir bagote fruson mipale cortin nalibe chapru"},
+ar:{reg:"كَتَبَ سَمَك جَلَسَ قَلَم بَحْر نَهْر فَرَس ذَهَب عَسَل لَعِبَ",irr:"سماء مستشفى الشمس رئيس مؤمن سؤال فتاة عصا هؤلاء شاطئ",pse:"بَرَس سَمَق دَفَب قَلَس زَنَب مَلَش فَدَع حَبَن طَمَج نَسَث"}};
+const DICTMNAME={fr:{reg:"Mots réguliers",irr:"Mots irréguliers",pse:"Pseudo-mots"},ar:{reg:"Mots réguliers",irr:"Mots à difficulté orthographique (hamza, tāʾ marbūṭa, alif maqṣūra, lām šamsiyya)",pse:"Pseudo-mots"}};
+const DICTP={fr:{txt:"Chaque matin, mon grand frère prend le car pour aller au collège. Ses amis l'attendent devant la porte. Ils marchent vite car les cours commencent à huit heures. Le professeur explique une leçon difficile et les élèves écoutent en silence.",
+u:"chaque · matin · frère · collège · porte · vite · professeur · leçon · difficile · silence",a:"prend · ses · amis · attendent · marchent · commencent · heures · explique · élèves · écoutent"},
+ar:{txt:"في الصباح الباكر، ذهبت سلمى مع أخيها إلى المدرسة. كانت السماء صافية والشمس مشرقة. دخل التلاميذ إلى القسم وجلسوا في أماكنهم، ثم بدأت المعلمة الدرس.",
+u:"الصباح · الباكر · المدرسة · السماء · الشمس · التلاميذ · القسم · أماكنهم · الدرس · أخيها",a:"ذهبت · كانت · صافية · مشرقة · دخل · جلسوا · بدأت · المعلمة · سلمى · التلاميذ"}};
+const EMPAN={2:["3-8","6-1"],3:["5-2-9","4-7-1"],4:["8-3-6-2","1-9-4-7"],5:["3-7-1-9-4","6-2-8-5-1"],6:["9-4-1-7-3-8","2-6-9-3-1-5"],7:["4-8-2-6-9-1-7","7-3-9-1-5-8-2"],8:["5-9-2-8-4-1-6-3","8-1-6-4-9-3-7-2"]};
+const RANSYM=["🍎","🔑","🐟","🌙","✋"],RANNAME={fr:"pomme · clé · poisson · lune · main",ar:"تُفَّاحَة · مِفْتَاح · سَمَكَة · قَمَر · يَد"};
+const RANGRID=[0,1,2,3,4, 3,4,1,0,3, 1,2,3,4,0, 4,0,4,1,2, 2,3,0,2,1];
+
+/* barrage : grille fixe (graine) 112 dessins dont 35 cibles */
+const BTARGET="🔔",BDIS=["🍎","🐟","🔑","🌳","🐴","🚗","☁️","🏠","🐦","🎸","✂️","🍐"];
+const BARR=(()=>{let s=20261013;const r=()=>(s=(s*1103515245+12345)%2147483648)/2147483648;const a=[];for(let i=0;i<35;i++)a.push(BTARGET);for(let i=0;i<77;i++)a.push(BDIS[Math.floor(r()*BDIS.length)]);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})();
+
+const W=s=>s.split(" ");
+const TASKS=[
+ {id:"lect",name:"Lecture de mots (3 listes de 20)",lang:1},
+ {id:"comp",name:"Comparaison de séquences de lettres",lang:1},
+ {id:"dictp",name:"Dictée de phrases",lang:1,lv:["5AP","6AP"]},
+ {id:"rep",name:"Répétition de mots et de logatomes",lang:1},
+ {id:"supp",name:"Suppression du phonème initial",lang:1},
+ {id:"fus",name:"Fusion de phonèmes",lang:1},
+ {id:"ran",name:"Dénomination rapide (RAN)",lang:1},
+ {id:"dictm",name:"Dictée de mots",lang:1},
+ {id:"emp",name:"Empan de chiffres endroit / envers",lang:0},
+ {id:"barr",name:"Barrage de cloches",lang:0}];
+
+/* ======================== ÉTAT ======================== */
+const KEY="lectio-v2";
+let DB={};try{DB=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){DB={}}
+/* Synchronisation à sens unique : tablette -> Google Sheets (Apps Script). File d'attente persistante. */
+const CFG=window.LECTIO_CONFIG||{},QK="lectio-queue";
+const SYNC={st:"wait"};let dirty=new Set(),ft=null,busy=false;
+try{JSON.parse(localStorage.getItem(QK)||"[]").forEach(c=>dirty.add(c))}catch(e){}
+const STX={wait:"Envoi en attente…",ok:"✓ Tous les résultats ont été envoyés au responsable.",err:"⚠ Pas de connexion : résultats gardés sur la tablette, envoi automatique au retour du réseau.",cfg:"⚠ Application non configurée : contactez le responsable. Les données restent sur la tablette."};
+function setSt(s){SYNC.st=s;const el=document.getElementById("sync");if(el)el.textContent=STX[s]+(dirty.size&&s!="ok"?" ("+dirty.size+" élève(s) en attente)":"")}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(DB));localStorage.setItem(QK,JSON.stringify([...dirty]))}catch(e){}}
+function save(code){const c=code||(typeof V!="undefined"&&V.code);if(c&&DB[c]&&!/^DEMO/.test(c)){DB[c]._ts=Date.now();dirty.add(c)}saveLocal();clearTimeout(ft);ft=setTimeout(flush,1500)}
+async function post(body){const r=await fetch(CFG.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),redirect:"follow"});const j=await r.json();if(!j.ok)throw new Error(j.error||"refus");return j}
+async function flush(){if(busy)return;if(!CFG.url||!CFG.token){setSt("cfg");return}if(!dirty.size){setSt("ok");return}
+ busy=true;let bad=false;
+ for(const c of [...dirty]){const s=DB[c];if(!s){dirty.delete(c);continue}
+  const sv=V.code;let row,det;try{row=csvRow(c);det=detail([c])}finally{V.code=sv}
+  try{await post({token:CFG.token,action:"upsert",code:c,ts:s._ts||Date.now(),device:DEV,head:csvHead(),row,detail:det,raw:JSON.stringify(s)});dirty.delete(c);saveLocal()}catch(e){bad=true;break}}
+ busy=false;setSt(bad?"err":(dirty.size?"wait":"ok"))}
+async function delRemote(c){dirty.delete(c);saveLocal();if(!CFG.url)return;try{await post({token:CFG.token,action:"delete",code:c,device:DEV})}catch(e){}}
+const DEV=(()=>{let d;try{d=localStorage.getItem("lectio-dev");if(!d){d="TAB-"+Math.random().toString(36).slice(2,8).toUpperCase();localStorage.setItem("lectio-dev",d)}}catch(e){d="TAB-?"}return d})();
+addEventListener("online",flush);setInterval(flush,60000);setTimeout(flush,800);
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+let V={view:"home",code:null,lang:null,task:null,sub:null};
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=s=>s==null?"—":(s<60?s.toFixed(1)+" s":Math.floor(s/60)+" min "+String(Math.round(s%60)).padStart(2,"0"));
+const st=()=>DB[V.code];
+function T(lang,id){const s=st();if(!TASKS.find(t=>t.id==id).lang){s.common=s.common||{};return s.common[id]=s.common[id]||{}}s[lang]=s[lang]||{};return s[lang][id]=s[lang][id]||{}}
+function done(lang,id){const s=st(),t=TASKS.find(x=>x.id==id);const d=t.lang?(s[lang]||{})[id]:(s.common||{})[id];return !!(d&&d.done)}
+function go(o){Object.assign(V,o);clock.stop(false);render();window.scrollTo(0,0)}
+
+const clock={t0:0,iv:null,onStop:null,start(el,onStop,limit){this.stop(false);this.t0=performance.now();this.onStop=onStop;this.iv=setInterval(()=>{const s=(performance.now()-this.t0)/1000;if(el.isConnected)el.textContent=limit?fmt(Math.max(0,limit-s)):fmt(s);if(limit&&s>=limit)this.stop()},100)},
+ stop(fire=true){if(!this.iv)return null;clearInterval(this.iv);this.iv=null;const s=Math.round((performance.now()-this.t0)/100)/10;if(fire&&this.onStop)this.onStop(s);return s},get on(){return !!this.iv}};
+
+/* ======================== VUES ======================== */
+function header(back){return `<div class="top"><div class="brand"><h1>Lectio</h1><span>repérage des difficultés de lecture · v4</span></div>${back?`<button class="btn ghost sm" data-go="${back}">← Retour</button>`:""}</div>`}
+
+function home(){
+ const codes=Object.keys(DB).sort();
+ app.innerHTML=header()+`
+ <div class="card"><h2>Nouvel élève ou reprise</h2>
+ <p class="muted small">Le code élève est anonyme (ex. GDGSR-5A-07). Saisir un code existant reprend la passation là où elle s'est arrêtée.</p>
+ <div class="row" style="margin-top:8px"><input id="nc" placeholder="Code élève" style="flex:1;min-width:0"><button class="btn pri" id="ok">Ouvrir</button></div></div>
+ <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Élèves (${codes.length})</h2>${codes.length?`<button class="btn sm" data-go="exportall">Exporter tout</button>`:""}</div>
+ ${codes.length?`<div class="tasks" style="margin-top:10px">${codes.map(c=>{const s=DB[c],i=s.info||{};const nf=TASKS.filter(t=>t.lang&&avail(t,i.niv)).length;const df=TASKS.filter(t=>t.lang&&avail(t,i.niv)&&(s.fr||{})[t.id]?.done).length,da=TASKS.filter(t=>t.lang&&avail(t,i.niv)&&(s.ar||{})[t.id]?.done).length;
+ return `<button class="task" data-open="${esc(c)}"><span class="t"><b>${esc(c)}</b> <span class="muted small">${esc(i.etab||"")} ${esc(i.niv||"")}</span></span><span class="pill ${df==nf?"ok":""}">FR ${df}/${nf}</span><span class="pill ${da==nf?"ok":""}">AR ${da}/${nf}</span></button>`}).join("")}</div>`:`<p class="muted" style="margin-top:8px">Aucun élève pour l'instant. Créez le premier avec un code ci-dessus.</p>`}</div>
+ <div class="note" id="sync">${STX[SYNC.st]}</div><p class="muted small" style="margin-top:6px">Tablette ${DEV}</p>`;
+ $("#ok").onclick=()=>{const c=$("#nc").value.trim().toUpperCase();if(!c)return;if(!DB[c]){DB[c]={info:{date:new Date().toISOString().slice(0,10),exam:CFG.examinateur||""},anam:{}};save(c)}go({view:"student",code:c})};
+ $("#nc").onkeydown=e=>{if(e.key=="Enter")$("#ok").click()};
+}
+const avail=(t,niv)=>!t.lv||t.lv.includes(niv);
+
+function student(){
+ const s=st(),i=s.info,a=s.anam;
+ const sel=(id,opts,val)=>`<select id="${id}">${opts.map(o=>`<option ${o==val?"selected":""}>${o}</option>`).join("")}</select>`;
+ app.innerHTML=header("home")+`
+ <div class="card"><h2>${esc(V.code)}</h2>
+ <div class="grid2">
+ <label>Établissement ${sel("etab",["","GDGSR","YASSAMINE","Autre"],i.etab)}</label>
+ <label>Niveau ${sel("niv",["","4AP","5AP","6AP"],i.niv)}</label>
+ <label>Classe <input id="cls" value="${esc(i.cls)}"></label>
+ <label>Sexe ${sel("sexe",["","F","M"],i.sexe)}</label>
+ <label>Date de naissance <input id="dob" type="date" value="${esc(i.dob)}"></label>
+ <label>Examinateur <input id="exam" value="${esc(i.exam)}"></label>
+ <label>CSP du parent (code) <input id="csp" value="${esc(i.csp)}"></label>
+ </div>
+ <h3>Anamnèse</h3>
+ <div class="grid2">
+ <label>Redoublement ${sel("redo",["","Non","Oui"],a.redo)}</label>
+ <label>Vision contrôlée ${sel("vis",["","Oui, normale","Oui, corrigée","Non vérifiée","Trouble connu"],a.vis)}</label>
+ <label>Audition ${sel("aud",["","Normale","Non vérifiée","Trouble connu"],a.aud)}</label>
+ <label>Langue(s) parlée(s) à la maison <input id="lmai" value="${esc(a.lmai)}" placeholder="darija, amazighe…"></label>
+ <label>Difficultés de lecture dans la famille ${sel("fam",["","Non","Oui","Ne sait pas"],a.fam)}</label>
+ <label>Suivi orthophonique ${sel("orth",["","Jamais","Passé","En cours"],a.orth)}</label>
+ </div>
+ <label style="margin-top:10px">Remarques <input id="rem" value="${esc(a.rem)}"></label>
+ </div>
+ <div class="card"><h2>Séances</h2><p class="muted small">Une séance par langue. L'empan et le barrage se font une seule fois, dans la première séance.</p>
+ <div class="tasks" style="margin-top:8px">${["fr","ar"].map(L=>{const ts=TASKS.filter(t=>avail(t,i.niv));const d=ts.filter(t=>done(L,t.id)).length;
+ return `<button class="task" data-lang="${L}"><span class="t"><b>${L=="fr"?"Séance en français":"Séance en arabe · العربية"}</b><br><span class="muted small">${d}/${ts.length} épreuves</span></span><span class="pill ${d==ts.length?"ok":"acc"}">${d==ts.length?"Terminée":d?"En cours":"À faire"}</span></button>`}).join("")}
+ <button class="task" data-go="results"><span class="t"><b>Profil et export</b></span><span class="pill">→</span></button></div></div>
+ <div class="row"><button class="btn ghost sm" id="del">Supprimer cet élève</button><span id="delc"></span></div>`;
+ const bind=(id,o,k)=>{$("#"+id).onchange=e=>{o[k]=e.target.value;save()}};
+ ["etab","niv","cls","sexe","dob","exam","csp"].forEach(k=>bind(k,i,k));["redo","vis","aud","lmai","fam","orth","rem"].forEach(k=>bind(k,a,k));
+ app.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{if(!i.niv){$("#niv").focus();$("#niv").style.borderColor="var(--err)";return}go({view:"session",lang:b.dataset.lang})});
+ $("#del").onclick=()=>{$("#delc").innerHTML=`<button class="btn sm" id="del2" style="border-color:var(--err);color:var(--err)">Confirmer la suppression</button>`;$("#del2").onclick=()=>{const c=V.code;delete DB[c];dirty.delete(c);saveLocal();delRemote(c);go({view:"home"})}};
+}
+
+function session(){
+ const s=st(),L=V.lang,niv=s.info.niv,ts=TASKS.filter(t=>avail(t,niv));
+ if(!s["date_"+L]){s["date_"+L]=new Date().toISOString().slice(0,10);save()}
+ app.innerHTML=header("student")+`<div class="card"><h2>${L=="fr"?"Séance en français":"Séance en arabe"} · ${esc(V.code)} · ${niv}</h2>
+ <p class="muted small">Ordre conseillé ci-dessous. Des pauses sont possibles entre les épreuves.</p></div>
+ <div class="tasks">${ts.map((t,k)=>{const d=done(L,t.id);const other=!t.lang&&d;return `<button class="task" data-task="${t.id}"><span class="n">${k+1}</span><span class="t">${t.name}${t.lang?"":` <span class="muted small">(commune)</span>`}</span><span class="pill ${d?"ok":""}">${d?(other?"Faite":"Faite"):"À faire"}</span></button>`}).join("")}</div>
+ <div class="sb"><button class="btn" data-go="student">Fiche élève</button><button class="btn pri" data-go="results">Voir le profil</button></div>`;
+ app.querySelectorAll("[data-task]").forEach(b=>b.onclick=()=>go({view:"task",task:b.dataset.task,sub:null}));
+}
+
+function finishBar(){return `<div class="sb"><button class="btn" data-go="session">Retour aux épreuves</button><button class="btn pri" id="fin">Valider l'épreuve</button></div>`}
+function bindFinish(d){$("#fin").onclick=()=>{d.done=true;save();go({view:"session"})}}
+const isAr=()=>V.lang=="ar",AR=()=>isAr()?" ar":"";
+
+/* ---------- Lecture ---------- */
+function tLect(){
+ const L=V.lang,niv=st().info.niv,d=T(L,"lect"),sub=V.sub||"reg",list=W(READ[L][niv][sub]);
+ d[sub]=d[sub]||{err:{},t:null};const D=d[sub];
+ const consigne=sub=="pse"?(L=="fr"?"« Ce sont des mots qui n'existent pas. Lis ce qui est écrit, sans chercher le sens. »":"« هذه كلمات غير موجودة، اقرأها كما هي مكتوبة. »"):(L=="fr"?"« Lis ces mots le plus vite et le mieux possible. »":"« اقرأ هذه الكلمات بأسرع ما يمكن وبدون أخطاء. »");
+ const sc=list.length-Object.keys(D.err).length;
+ app.innerHTML=header("session")+`<div class="card"><h2>Lecture de mots</h2>
+ <div class="tabs">${["reg","irr","pse"].map(k=>`<button class="tab ${k==sub?"on":""}" data-sub="${k}">${LISTNAME[L][k]}${d[k]&&d[k].t!=null?" ✓":""}</button>`).join("")}</div>
+ <p class="small">${consigne}</p><p class="muted small">Démarrez au premier mot lu, arrêtez après le dernier. Touchez un mot mal lu pour coder l'erreur.</p>
+ <div class="timer"><span class="tv" id="tv">${fmt(D.t)}</span><button class="btn pri" id="tb">${D.t!=null?"Recommencer le chrono":"Démarrer"}</button><span class="pill">Score ${sc}/20</span></div></div>
+ <div class="items">${list.map((w,k)=>`<button class="it${AR()} ${D.err[k]?"e":""}" data-k="${k}"><span class="no">${k+1}</span>${D.err[k]?`<span class="tag">${D.err[k]}</span>`:""}${esc(w)}</button>`).join("")}</div>
+ <div id="sheet"></div>${finishBar()}`;
+ app.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>go({sub:b.dataset.sub}));
+ $("#tb").onclick=()=>{if(clock.on){clock.stop()}else{clock.start($("#tv"),s=>{D.t=s;save();tLectRef()});$("#tb").textContent="Arrêter"}};
+ app.querySelectorAll(".it").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;
+  $("#sheet").innerHTML=`<div class="sheet"><b>Item ${k+1} · <span class="${AR().trim()}">${esc(list[k])}</span></b>
+  <div class="chips"><button class="chip" data-e="">✓ Correct</button>${ERR.map(([c,n])=>`<button class="chip ${D.err[k]==c?"on":""}" data-e="${c}">${c} · ${n}</button>`).join("")}</div>
+  <input id="prod" placeholder="Ce que l'élève a lu (facultatif)" value="${esc((D.prod||{})[k])}" style="width:100%"></div>`;
+  $("#prod").onchange=e=>{D.prod=D.prod||{};D.prod[k]=e.target.value;save()};
+  $("#sheet").querySelectorAll("[data-e]").forEach(c=>c.onclick=()=>{const v=c.dataset.e;if(v)D.err[k]=v;else{delete D.err[k];if(D.prod)delete D.prod[k]}save();tLectRef()});
+  $("#sheet").scrollIntoView({block:"nearest"})});
+ bindFinish(d);
+}
+function tLectRef(){const r=clock.on;if(!r)render()}
+
+/* ---------- Comparaison ---------- */
+function tComp(){
+ const L=V.lang,d=T(L,"comp"),P=COMP[L],tr=COMP["try"+L];
+ const stage=d._stage||"intro";
+ if(stage=="intro"){app.innerHTML=header("session")+`<div class="card"><h2>Comparaison de séquences de lettres</h2>
+ <p>L'élève regarde chaque paire et touche <b>Pareil</b> ou <b>Pas pareil</b>. « Pas pareil » si une lettre change ou si l'ordre change.</p>
+ <p class="muted small">Deux essais commentés, puis 20 paires chronométrées. Observez s'il compare lettre par lettre ou suit avec le doigt.</p>
+ ${d.done?`<p class="pill ok">Déjà passée : ${d.score}/20 en ${fmt(d.t)}</p>`:""}</div>
+ <div class="sb"><button class="btn" data-go="session">Retour</button><button class="btn pri" id="go">Commencer les essais</button></div>`;
+ $("#go").onclick=()=>{d._stage="try";d._i=0;d.resp=[];render()};return}
+ const arr=stage=="try"?tr:P,i=d._i,[a,b]=arr[i];
+ app.innerHTML=header("session")+`<div class="card"><p class="muted small">${stage=="try"?"Essai "+(i+1)+" / 2":"Paire "+(i+1)+" / 20"}</p>
+ <div class="big${AR()}">${[...a].join(" ")}</div><div class="big${AR()}">${[...b].join(" ")}</div>
+ <div class="row" style="justify-content:center"><button class="btn pri" data-r="1" style="flex:1">Pareil</button><button class="btn pri" data-r="0" style="flex:1">Pas pareil</button></div>
+ ${stage=="try"?`<p id="fb" class="small" style="margin-top:8px"></p>`:`<p class="muted small" style="margin-top:8px">Temps : <span id="tv" class="tabnum">…</span></p>`}</div>
+ <button class="btn ghost sm" id="ab">Interrompre</button>`;
+ if(stage=="run"&&!clock.on){clock.t0=d._t0||performance.now();d._t0=clock.t0;clock.iv=setInterval(()=>{const el=$("#tv");if(el)el.textContent=fmt((performance.now()-clock.t0)/1000)},200)}
+ $("#ab").onclick=()=>{clock.stop(false);d._stage="intro";delete d._t0;save();render()};
+ app.querySelectorAll("[data-r]").forEach(btn=>btn.onclick=()=>{const r=btn.dataset.r=="1",ok=(a==b)==r;
+  if(stage=="try"){$("#fb").textContent=ok?"Correct.":"Ce n'était pas la bonne réponse : "+(a==b?"les deux suites sont pareilles.":"une lettre ou l'ordre change.");setTimeout(()=>{if(i+1<tr.length){d._i++;render()}else{d._stage="run";d._i=0;d.resp=[];delete d._t0;clock.iv&&clearInterval(clock.iv);clock.iv=null;render()}},ok?500:1800);return}
+  d.resp[i]=r?1:0;if(i+1<P.length){d._i++;render()}else{const t=Math.round((performance.now()-d._t0)/100)/10;clearInterval(clock.iv);clock.iv=null;d.t=t;d.score=P.filter(([x,y],k)=>(x==y)==!!d.resp[k]).length;d.done=true;d._stage="intro";delete d._t0;save();go({view:"session"})}})
+}
+
+/* ---------- Listes ✓/✗ génériques ---------- */
+function yesNoList(items,arr,expected){return `<div class="lst">${items.map((w,k)=>`<div class="li"><span class="n muted small" style="min-width:1.5em">${k+1}</span><span class="w${AR()}">${esc(w)}</span>${expected?`<span class="x">→ ${esc(expected[k])}</span>`:""}<span class="yn"><button class="y ${arr[k]===1?"on":""}" data-k="${k}" data-v="1" aria-label="réussi">✓</button><button class="n ${arr[k]===0?"on":""}" data-k="${k}" data-v="0" aria-label="échec">✗</button></span></div>`).join("")}</div>`}
+function bindYN(root,arr,cb){root.querySelectorAll(".yn button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,v=+b.dataset.v;arr[k]=arr[k]===v?null:v;save();cb()})}
+const cnt=a=>(a||[]).filter(x=>x===1).length;
+
+function tPhono(id){
+ const L=V.lang,d=T(L,id),src=id=="supp"?SUPP[L]:FUS[L];d.ok=d.ok||[];
+ app.innerHTML=header("session")+`<div class="card"><h2>${id=="supp"?"Suppression du phonème initial":"Fusion de phonèmes"}</h2>
+ <p class="small"><b>Consigne et exemples :</b> ${esc(src.ex)}</p>
+ <p class="muted small">Corrigez les essais si besoin. Pour les items, notez sans commentaire. Le temps est facultatif mais utile si l'élève peine visiblement.</p>
+ <div class="timer"><span class="tv" id="tv">${fmt(d.t)}</span><button class="btn" id="tb">${d.t!=null?"Recommencer":"Démarrer le chrono"}</button><span class="pill">Score ${cnt(d.ok)}/10</span></div></div>
+ ${yesNoList(src.items.map(x=>x[0]),d.ok,src.items.map(x=>x[1]))}${finishBar()}`;
+ $("#tb").onclick=()=>{if(clock.on)clock.stop();else{clock.start($("#tv"),s=>{d.t=s;save();render()});$("#tb").textContent="Arrêter"}};
+ bindYN(app,d.ok,()=>{if(!clock.on)render();else app.querySelector(".pill").textContent="Score "+cnt(d.ok)+"/10"});bindFinish(d);
+}
+
+function tRep(){
+ const L=V.lang,d=T(L,"rep"),sub=V.sub||"mots",items=W(REP[L][sub]);d[sub]=d[sub]||[];
+ app.innerHTML=header("session")+`<div class="card"><h2>Répétition</h2>
+ <div class="tabs"><button class="tab ${sub=="mots"?"on":""}" data-sub="mots">Mots (16)</button><button class="tab ${sub=="logs"?"on":""}" data-sub="logs">Logatomes (20)</button></div>
+ <p class="small">« Répète exactement ce que je dis. »</p><p class="muted small">Dites chaque item une seule fois, à voix claire, sans le montrer. Une correction spontanée compte comme un échec.</p>
+ <span class="pill">Score ${cnt(d[sub])}/${items.length}</span></div>${yesNoList(items,d[sub])}${finishBar()}`;
+ app.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>go({sub:b.dataset.sub}));bindYN(app,d[sub],render);bindFinish(d);
+}
+
+function tRan(){
+ const L=V.lang,d=T(L,"ran");
+ app.innerHTML=header("session")+`<div class="card"><h2>Dénomination rapide</h2>
+ <p class="small">1. Vérifiez que l'élève connaît les 5 noms : <b class="${AR().trim()}">${RANNAME[L]}</b>, sans article.</p>
+ <p class="small">2. « Nomme les images ligne par ligne, le plus vite possible. » Démarrez au premier mot, arrêtez après le 25e. Après 5 s de blocage, faites passer à la suivante.</p>
+ <div class="timer"><span class="tv" id="tv">${fmt(d.t)}</span><button class="btn pri" id="tb">${d.t!=null?"Recommencer":"Démarrer"}</button>
+ <label style="flex-direction:row;align-items:center;gap:6px">Erreurs <input id="er" type="number" min="0" max="25" value="${d.e??0}" style="width:70px"></label></div></div>
+ <div class="card"><div class="ran" aria-label="planche de 25 images">${RANGRID.map(k=>`<div>${RANSYM[k]}</div>`).join("")}</div></div>${finishBar()}`;
+ $("#tb").onclick=()=>{if(clock.on)clock.stop();else{clock.start($("#tv"),s=>{d.t=s;save();render()});$("#tb").textContent="Terminé"}};
+ $("#er").onchange=e=>{d.e=+e.target.value;save()};bindFinish(d);
+}
+
+function tDictm(){
+ const L=V.lang,d=T(L,"dictm");
+ app.innerHTML=header("session")+`<div class="card"><h2>Dictée de mots</h2>
+ <p class="small">L'élève écrit sur papier, en trois colonnes. Dictez chaque mot une fois, dans l'ordre. Annoncez la 3e liste : « ce sont des mots qui n'existent pas ».</p>
+ <p class="muted small">Pseudo-mots : 1 point pour toute écriture qui se lit comme l'item dicté.</p></div>
+ ${["reg","irr","pse"].map(k=>`<div class="card"><h3 style="margin-top:0">${DICTMNAME[L][k]}</h3><p class="${AR().trim()}" style="font-size:1.2rem;line-height:1.9">${W(DICTM[L][k]).map((w,n)=>`<span style="white-space:nowrap">${n+1}. ${esc(w)}</span>`).join(" &nbsp; ")}</p>
+ <label style="flex-direction:row;align-items:center;gap:8px;margin-top:6px">Score /10 <input type="number" min="0" max="10" data-k="${k}" value="${d[k]??""}" style="width:80px"></label></div>`).join("")}${finishBar()}`;
+ app.querySelectorAll("input[data-k]").forEach(i=>i.onchange=e=>{d[i.dataset.k]=e.target.value===""?null:+e.target.value;save()});bindFinish(d);
+}
+
+function tDictp(){
+ const L=V.lang,d=T(L,"dictp"),x=DICTP[L];
+ app.innerHTML=header("session")+`<div class="card"><h2>Dictée de phrases</h2>
+ <p class="small">Dictez le texte une fois, groupe de mots par groupe de mots. Pas de relecture : à la fin, l'élève pose le stylo sans corriger.</p>
+ <p class="${AR().trim()}" style="font-size:1.15rem;line-height:1.9;margin-top:8px">${esc(x.txt)}</p></div>
+ <div class="card"><h3 style="margin-top:0">Orthographe d'usage · 10 mots cibles</h3><p class="${AR().trim()}">${esc(x.u)}</p>
+ <label style="flex-direction:row;align-items:center;gap:8px">Score /10 <input type="number" min="0" max="10" id="u" value="${d.u??""}" style="width:80px"></label>
+ <h3>Orthographe d'accord · 10 cibles</h3><p class="${AR().trim()}">${esc(x.a)}</p>
+ <label style="flex-direction:row;align-items:center;gap:8px">Score /10 <input type="number" min="0" max="10" id="a" value="${d.a??""}" style="width:80px"></label>
+ <p class="muted small">Usage : ignorer les erreurs d'accord. Accord : ignorer les erreurs d'usage.</p></div>${finishBar()}`;
+ ["u","a"].forEach(k=>$("#"+k).onchange=e=>{d[k]=e.target.value===""?null:+e.target.value;save()});bindFinish(d);
+}
+
+/* ---------- Empan adaptatif ---------- */
+function tEmp(){
+ const d=T(V.lang,"emp");d.log=d.log||[];
+ if(!d.ph){app.innerHTML=header("session")+`<div class="card"><h2>Empan de chiffres</h2>
+ <p class="small">Énoncez chaque suite à une seconde d'intervalle par chiffre. L'élève la répète <b>dans l'ordre</b>, puis, dans la 2e partie, <b>à l'envers</b>.</p>
+ <p class="muted small">Deux essais par longueur. Arrêt après deux échecs à la même longueur. L'empan est la plus longue suite réussie.</p>
+ ${d.done?`<p class="pill ok">Endroit ${d.fwd} · envers ${d.bwd}</p>`:""}</div>
+ <div class="sb"><button class="btn" data-go="session">Retour</button><button class="btn pri" id="go">${d.done?"Refaire":"Commencer"}</button></div>`;
+ $("#go").onclick=()=>{Object.assign(d,{ph:"fwd",len:2,tr:0,fwd:0,bwd:0,log:[],done:false});save();render()};return}
+ const seq=EMPAN[d.len][d.tr],shown=d.ph=="bwd"?seq.split("-").reverse().join("-"):seq;
+ app.innerHTML=header("session")+`<div class="card"><p class="muted small">${d.ph=="fwd"?"Endroit":"Envers"} · ${d.len} chiffres · essai ${d.tr+1}/2</p>
+ <p class="small">Dites :</p><div class="big">${seq.replace(/-/g," ")}</div>
+ <p class="small">Réponse attendue : <b>${shown.replace(/-/g," ")}</b></p>
+ <div class="row"><button class="btn" data-r="1" style="flex:1;border-color:var(--ok);color:var(--ok)">✓ Réussi</button><button class="btn" data-r="0" style="flex:1;border-color:var(--err);color:var(--err)">✗ Échoué</button></div></div>`;
+ app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const ok=b.dataset.r=="1";d.log.push([d.ph,d.len,d.tr,ok?1:0]);
+  if(ok){d[d.ph]=d.len;if(d.len<8){d.len++;d.tr=0}else next()}else if(d.tr==0){d.tr=1}else next();save();render()});
+ function next(){if(d.ph=="fwd"){d.ph="bwd";d.len=2;d.tr=0}else{d.ph=null;d.done=true}}
+}
+
+/* ---------- Barrage ---------- */
+function tBarr(){
+ const d=T(V.lang,"barr");
+ if(!d._run){app.innerHTML=header("session")+`<div class="card"><h2>Barrage de cloches</h2>
+ <p class="small">Montrez la cloche ${BTARGET}. « Quand je dis partez, touche toutes les cloches que tu vois. » L'élève tient le téléphone. Limite : 2 minutes.</p>
+ <p class="muted small">35 cloches parmi 112 dessins. Notez sa façon de chercher (lignes, colonnes, au hasard).</p>
+ ${d.done?`<p class="pill ok">${d.hits}/35 en ${fmt(d.t)} · ${d.fa} erreur(s)</p>`:""}
+ <label style="margin-top:8px">Stratégie observée <select id="strat">${["","Systématique (lignes)","Systématique (colonnes)","Désorganisée","Mixte"].map(o=>`<option ${o==d.strat?"selected":""}>${o}</option>`).join("")}</select></label></div>
+ <div class="sb"><button class="btn" data-go="session">Retour</button><button class="btn pri" id="go">${d.done?"Refaire":"Partez"}</button></div>`;
+ $("#strat").onchange=e=>{d.strat=e.target.value;save()};
+ $("#go").onclick=()=>{Object.assign(d,{_run:1,marks:{},order:[],done:false});render()};return}
+ app.innerHTML=`<div class="row" style="justify-content:space-between;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:6px 0;z-index:2"><span class="tv" id="tv">2 min 00</span><button class="btn pri" id="stop">Terminé</button></div>
+ <div class="barr">${BARR.map((e,k)=>`<button data-k="${k}" class="${d.marks[k]?(e==BTARGET?"hit":"fa"):""}">${e}</button>`).join("")}</div>`;
+ clock.start($("#tv"),s=>finish(s),120);
+ app.querySelectorAll(".barr button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(d.marks[k])return;d.marks[k]=1;d.order.push(k);b.className=BARR[k]==BTARGET?"hit":"fa"});
+ $("#stop").onclick=()=>clock.stop();
+ function finish(s){const ks=Object.keys(d.marks).map(Number);d.hits=ks.filter(k=>BARR[k]==BTARGET).length;d.fa=ks.length-d.hits;d.t=Math.min(120,s);d._run=0;d.done=true;save();render()}
+}
+
+/* ======================== PROFIL ======================== */
+function sumLang(L){const s=st(),niv=s.info.niv,x=s[L]||{},o={};
+ const le=x.lect||{};["reg","irr","pse"].forEach(k=>{const q=le[k];o[k+"_sc"]=q&&q.t!=null?20-Object.keys(q.err).length:null;o[k+"_t"]=q?q.t:null});
+ o.err={};ERR.forEach(([c])=>o.err[c]=0);["reg","irr","pse"].forEach(k=>Object.values((le[k]||{}).err||{}).forEach(c=>o.err[c]++));
+ o.comp_sc=x.comp?.score??null;o.comp_t=x.comp?.t??null;
+ o.supp=x.supp?.done?cnt(x.supp.ok):null;o.supp_t=x.supp?.t??null;o.fus=x.fus?.done?cnt(x.fus.ok):null;o.fus_t=x.fus?.t??null;
+ o.rep_m=x.rep?.done?cnt(x.rep.mots):null;o.rep_l=x.rep?.done?cnt(x.rep.logs):null;o.ran_t=x.ran?.t??null;o.ran_e=x.ran?.done?x.ran.e??0:null;
+ o.dm_reg=x.dictm?.reg??null;o.dm_irr=x.dictm?.irr??null;o.dm_pse=x.dictm?.pse??null;o.dp_u=x.dictp?.u??null;o.dp_a=x.dictp?.a??null;return o}
+
+function flags(o,c){const f=[];if(o.irr_sc==null||o.pse_sc==null)return["Lecture incomplète : profil non calculable."];
+ const gap=o.irr_sc-o.pse_sc,pho=[o.supp,o.fus].filter(v=>v!=null),phoLow=pho.length&&pho.reduce((a,b)=>a+b,0)/pho.length<5;
+ const vis=(o.comp_sc!=null&&o.comp_sc<17)||(c.barr&&c.barr.hits<25);
+ if(o.irr_sc<12&&o.pse_sc<12)f.push("Scores faibles sur les mots non voyellés/irréguliers <b>et</b> sur les pseudo-mots : profil compatible avec une atteinte des deux voies (hypothèse mixte), ou avec un retard global de lecture.");
+ else if(gap>=4)f.push(`Pseudo-mots nettement inférieurs (${o.pse_sc}/20 contre ${o.irr_sc}/20) : la voie phonologique semble moins efficace.${phoLow?" Les épreuves métaphonologiques faibles vont dans le même sens.":""}${o.err.L+o.err.S+o.err.P?` Erreurs typiques relevées : ${o.err.L} lexicalisation(s), ${o.err.S} sourde/sonore, ${o.err.P} omission/ajout/inversion.`:""}`);
+ else if(gap<=-4)f.push(`Mots irréguliers ou non voyellés nettement inférieurs (${o.irr_sc}/20 contre ${o.pse_sc}/20) : la voie lexicale semble moins efficace.${o.err.R?` ${o.err.R} régularisation(s) relevée(s).`:""}${vis?" Les épreuves visuelles faibles vont dans le même sens.":""}`);
+ else f.push("Pas d'écart marqué entre les deux voies de lecture sur les scores bruts.");
+ if(o.ran_t!=null&&o.ran_e>1)f.push(`Plus d'une erreur en dénomination rapide (${o.ran_e}) : à interpréter comme un signe d'alerte.`);
+ return f}
+
+function results(){
+ const s=st(),c=s.common||{},F=sumLang("fr"),A=sumLang("ar");
+ const r=(lab,a,b,u="")=>`<tr><td>${lab}</td><td>${a??"—"}${a!=null?u:""}</td><td>${b??"—"}${b!=null?u:""}</td></tr>`,tt=(a,b)=>`<td>${fmt(a)}</td><td>${fmt(b)}</td>`;
+ app.innerHTML=header("student")+`<div class="card"><h2>Profil · ${esc(V.code)} · ${esc(s.info.niv||"")}</h2>
+ <p class="muted small">Scores bruts. Les seuils viendront de votre étalonnage local : aucune donnée ici ne vaut diagnostic.</p></div>
+ <div class="card tw"><table><thead><tr><th>Épreuve</th><th>Français</th><th>Arabe</th></tr></thead><tbody>
+ ${["reg","irr","pse"].map(k=>r(LISTNAME.fr[k]+" / "+LISTNAME.ar[k],F[k+"_sc"],A[k+"_sc"],"/20")+`<tr><td class="muted small">↳ temps</td>${tt(F[k+"_t"],A[k+"_t"])}</tr>`).join("")}
+ ${r("Erreurs R · L · S · V · P · A",ERR.map(([e])=>F.err[e]).join(" · "),ERR.map(([e])=>A.err[e]).join(" · "))}
+ ${r("Comparaison de séquences",F.comp_sc,A.comp_sc,"/20")}<tr><td class="muted small">↳ temps</td>${tt(F.comp_t,A.comp_t)}</tr>
+ ${r("Suppression phonémique",F.supp,A.supp,"/10")}${r("Fusion de phonèmes",F.fus,A.fus,"/10")}
+ ${r("Répétition de mots",F.rep_m,A.rep_m,"/16")}${r("Répétition de logatomes",F.rep_l,A.rep_l,"/20")}
+ <tr><td>Dénomination rapide (temps)</td>${tt(F.ran_t,A.ran_t)}</tr>${r("↳ erreurs",F.ran_e,A.ran_e)}
+ ${r("Dictée : mots réguliers",F.dm_reg,A.dm_reg,"/10")}${r("Dictée : irréguliers / difficiles",F.dm_irr,A.dm_irr,"/10")}${r("Dictée : pseudo-mots",F.dm_pse,A.dm_pse,"/10")}
+ ${["5AP","6AP"].includes(s.info.niv)?r("Dictée de phrases : usage",F.dp_u,A.dp_u,"/10")+r("Dictée de phrases : accord",F.dp_a,A.dp_a,"/10"):""}
+ </tbody></table>
+ <table style="margin-top:12px"><tbody><tr><td>Empan endroit / envers</td><td>${c.emp?.done?c.emp.fwd+" / "+c.emp.bwd:"—"}</td></tr>
+ <tr><td>Barrage de cloches</td><td>${c.barr?.done?`${c.barr.hits}/35 · ${fmt(c.barr.t)} · ${c.barr.fa} erreur(s)${c.barr.strat?" · "+esc(c.barr.strat):""}`:"—"}</td></tr></tbody></table></div>
+ <div class="card"><h3 style="margin-top:0">Lecture indicative (hypothèses)</h3>
+ <p class="small"><b>Français</b></p>${flags(F,c).map(x=>`<div class="flag small">${x}</div>`).join("")}
+ <p class="small" style="margin-top:8px"><b>Arabe</b></p>${flags(A,c).map(x=>`<div class="flag small">${x}</div>`).join("")}
+ <p class="muted small" style="margin-top:8px">Règles fixes (écart ≥ 4 points sur 20), sans norme. Un profil suspect appelle un bilan orthophonique complet.</p></div>
+ <div class="card"><h3 style="margin-top:0">Export</h3><p class="muted small">Copiez puis collez dans Excel (séparateur : point-virgule).</p>
+ <div class="row"><button class="btn pri" id="c1">Copier la synthèse</button><button class="btn" id="c2">Copier le détail par item</button></div><p id="msg" class="small" style="margin-top:6px"></p><textarea id="ta" hidden></textarea></div>`;
+ $("#c1").onclick=()=>copy(csvHead()+"\n"+csvRow(V.code),"Synthèse");$("#c2").onclick=()=>copy(detail([V.code]),"Détail");
+}
+function exportAll(){const cs=Object.keys(DB).sort();
+ app.innerHTML=header("home")+`<div class="card"><h2>Exporter tous les élèves (${cs.length})</h2><p class="muted small">Une ligne par élève, ou une ligne par item. Collez dans Excel avec le point-virgule comme séparateur.</p>
+ <div class="row" style="margin-top:8px"><button class="btn pri" id="c1">Copier la synthèse</button><button class="btn" id="c2">Copier le détail par item</button></div><p id="msg" class="small" style="margin-top:6px"></p><textarea id="ta" hidden></textarea></div>`;
+ $("#c1").onclick=()=>copy([csvHead(),...cs.map(csvRow)].join("\n"),"Synthèse");$("#c2").onclick=()=>copy(detail(cs),"Détail");}
+
+const CK=["reg_sc","reg_t","irr_sc","irr_t","pse_sc","pse_t","comp_sc","comp_t","supp","supp_t","fus","fus_t","rep_m","rep_l","ran_t","ran_e","dm_reg","dm_irr","dm_pse","dp_u","dp_a"];
+const cell=v=>v==null?"":String(v).replace(/;/g,",");
+function csvHead(){return ["code","etablissement","niveau","classe","sexe","date_naissance","csp","examinateur","date_fr","date_ar","redoublement","vision","audition","langue_maison","famille","orthophonie","remarques",
+ ...["fr","ar"].flatMap(L=>[...CK.map(k=>L+"_"+k),...ERR.map(([e])=>L+"_err_"+e)]),"empan_endroit","empan_envers","barrage_cibles","barrage_erreurs","barrage_temps","barrage_strategie"].join(";")}
+function csvRow(code){const sv=V.code;V.code=code;const s=DB[code],i=s.info||{},a=s.anam||{},c=s.common||{};
+ const out=[code,i.etab,i.niv,i.cls,i.sexe,i.dob,i.csp,i.exam,s.date_fr,s.date_ar,a.redo,a.vis,a.aud,a.lmai,a.fam,a.orth,a.rem];
+ ["fr","ar"].forEach(L=>{const o=sumLang(L);CK.forEach(k=>out.push(o[k]));ERR.forEach(([e])=>out.push(o.err[e]))});
+ out.push(c.emp?.done?c.emp.fwd:null,c.emp?.done?c.emp.bwd:null,c.barr?.hits??null,c.barr?.fa??null,c.barr?.t??null,c.barr?.strat??null);V.code=sv;return out.map(cell).join(";")}
+function detail(codes){const L=["code;langue;epreuve;liste;item_no;item;resultat;production"];
+ codes.forEach(code=>{const s=DB[code],niv=(s.info||{}).niv;if(!niv)return;
+  ["fr","ar"].forEach(g=>{const x=s[g]||{};
+   ["reg","irr","pse"].forEach(k=>{const q=(x.lect||{})[k];if(!q)return;W(READ[g][niv][k]).forEach((w,n)=>L.push([code,g,"lecture",k,n+1,w,q.err[n]||"OK",(q.prod||{})[n]||""].map(cell).join(";")))});
+   if(x.comp?.resp)COMP[g].forEach(([p,q],n)=>L.push([code,g,"comparaison","",n+1,p+"/"+q,(p==q)==!!x.comp.resp[n]?"OK":"E",""].map(cell).join(";")));
+   [["supp",SUPP],["fus",FUS]].forEach(([id,S])=>{if(x[id]?.ok)S[g].items.forEach((it,n)=>L.push([code,g,id,"",n+1,it[0],x[id].ok[n]===1?"OK":x[id].ok[n]===0?"E":"",""].map(cell).join(";")))});
+   if(x.rep)["mots","logs"].forEach(k=>(x.rep[k]||[]).length&&W(REP[g][k]).forEach((w,n)=>L.push([code,g,"repetition",k,n+1,w,x.rep[k][n]===1?"OK":x.rep[k][n]===0?"E":"",""].map(cell).join(";"))))})});
+ return L.join("\n")}
+function copy(txt,lab){const ta=$("#ta");ta.value=txt;const ok=()=>{$("#msg").textContent=lab+" copiée. Collez-la dans Excel."};
+ if(navigator.clipboard)navigator.clipboard.writeText(txt).then(ok).catch(()=>{ta.hidden=false;ta.focus();ta.select();$("#msg").textContent="Copie bloquée : le texte est sélectionné, copiez-le manuellement."});
+ else{ta.hidden=false;ta.select();$("#msg").textContent="Copiez le texte sélectionné."}}
+
+/* ======================== ROUTEUR ======================== */
+function render(){
+ if(V.view!="home"&&V.view!="exportall"&&!st())V.view="home";
+ ({home,student,session,results,exportall:exportAll,task:()=>({lect:tLect,comp:tComp,supp:()=>tPhono("supp"),fus:()=>tPhono("fus"),rep:tRep,ran:tRan,dictm:tDictm,dictp:tDictp,emp:tEmp,barr:tBarr})[V.task]()})[V.view]();
+ app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go({view:b.dataset.go}));
+ app.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>go({view:"student",code:b.dataset.open}));
+}
+
+render();
+</script>
+
+</body></html>
